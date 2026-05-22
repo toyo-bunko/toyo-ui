@@ -1,0 +1,27 @@
+{
+  "name": "@toyo/design-system",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Toyo Bunko shared design system — design tokens, web fonts, and a Tailwind v4 theme (臙脂 #76161b / cream #f5f0ed / BIZ UD Mincho・Gothic + EB Garamond).",
+  "type": "module",
+  "files": [
+    "src"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./theme.css": "./src/theme.css",
+    "./a11y.css": "./src/a11y.css",
+    "./tokens": "./src/tokens.ts",
+    "./fonts": "./src/fonts.ts"
+  },
+  "peerDependencies": {
+    "next": ">=14",
+    "react": ">=18",
+    "tailwindcss": ">=4"
+  },
+  "peerDependenciesMeta": {
+    "next": {
+      "optional": true
+    }
+  }
+}

@@ -1,0 +1,76 @@
+# @toyo/design-system
+
+東洋文庫（Toyo Bunko）系プロジェクト共通のデザインシステム。配色・タイポグラフィ・
+Tailwind v4 テーマを **唯一の正本（single source of truth）** として提供します。
+
+公式サイト <https://toyo-bunko.or.jp/> のビジュアル定義（live CSS から抽出）を基準に
+しています。
+
+- **ブランド色**: `#76161b`（臙脂 / enji）
+- **地色**: `#f5f0ed`（温かいクリーム）
+- **フォント**: BIZ UDPMincho（明朝）/ BIZ UDPGothic（ゴシック）/ EB Garamond（欧文）
+
+詳しい思想・使い方は [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) を参照。
+
+## 中身
+
+| パス | 役割 |
+|---|---|
+| `src/theme.css` | Tailwind v4 `@theme`。これを `@import` すれば `bg-brand` `text-enji-700` `bg-surface` `font-serif` などが使える |
+| `src/a11y.css` | アクセシビリティ層（フォーカスリング / reduced-motion / `.sr-only` / `.skip-link`） |
+| `src/tokens.ts` | 同じ値の TS エクスポート（CSS 外＝チャート / IIIF オーバーレイ / OG 画像生成用） |
+| `src/fonts.ts` | `next/font` による Web フォント設定（CLS なし・self-host） |
+| `DESIGN_SYSTEM.md` | 設計姿勢・トークン規約 |
+| `COMPONENTS.md` | 公式デザインを採寸したコンポーネント実装カタログ |
+| `ACCESSIBILITY.md` | アクセシビリティ方針（WCAG 2.1 AA・実測コントラスト） |
+| `audits/` | 各 app の準拠監査レポート |
+
+## 使い方（Next.js + Tailwind v4）
+
+```css
+/* app/globals.css */
+@import 'tailwindcss';
+@import '@toyo/design-system/theme.css';
+@import '@toyo/design-system/a11y.css';
+```
+
+```tsx
+// app/layout.tsx
+import { fontVariables } from '@toyo/design-system/fonts'
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="ja" suppressHydrationWarning>
+      <body className={`${fontVariables} font-sans bg-surface text-ink`}>{children}</body>
+    </html>
+  )
+}
+```
+
+ユーティリティ例: `bg-brand` `hover:bg-brand-strong` `text-brand` `border-line`
+`bg-surface` `bg-surface-raised` `text-ink` `text-ink-muted` `font-serif`（見出し用 明朝）
+`font-display`（欧文 Garamond）。
+
+## 配布（distribution）
+
+**現状（Phase 1）**: このリポジトリが正本。consumer は git タグ参照で取り込む。
+
+```jsonc
+// 各 app の package.json
+"dependencies": {
+  "@toyo/design-system": "github:toyo-bunko/toyo-ui#v0.1.0"
+}
+```
+
+> Tailwind v4 の class 検出: パッケージを `node_modules` から使う場合、`globals.css` に
+> `@source "../node_modules/@toyo/design-system/src/**/*.{ts,tsx,css}";` を追加して
+> パッケージ側で使われる class をスキャン対象に含めること。
+
+**将来（Phase 2）**: consumer が増えたら GitHub Packages（private）+ changesets に昇格し、
+semver で配布する。
+
+## consumer
+
+- `morrison`（公開予定）— 参照実装。`apps/web/src/app/[locale]/globals.css` に Phase 1
+  として本トークンをインライン展開済み（パッケージ化したら `@import` に置換）。
+- `kanseki`（公開予定）— 適用予定。

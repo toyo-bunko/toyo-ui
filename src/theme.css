@@ -1,0 +1,99 @@
+/* =============================================================================
+ * @toyo/design-system — Toyo Bunko design tokens (Tailwind CSS v4 @theme)
+ * -----------------------------------------------------------------------------
+ * Single source of truth for the Toyo Bunko visual identity.
+ * Values are derived from the official site (toyo-bunko.or.jp) live CSS:
+ *   - brand red  #76161b (臙脂 / enji) — used ~193x, the brand color
+ *   - page cream #f5f0ed
+ *   - fonts: BIZ UDPMincho (明朝) / BIZ UDPGothic (ゴシック) / EB Garamond (欧文)
+ *
+ * Usage in a Tailwind v4 app:
+ *   @import 'tailwindcss';
+ *   @import '@toyo/design-system/theme.css';
+ * Then load the fonts (see @toyo/design-system/fonts) so that the
+ * --font-biz-* CSS variables referenced below are defined.
+ * ============================================================================= */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* --- Brand ramp: 臙脂 (enji) — anchored on the official #76161b ----------- */
+  --color-enji-50: #fbf2f2;
+  --color-enji-100: #f6e0e1;
+  --color-enji-200: #ecc1c3;
+  --color-enji-300: #db9598;
+  --color-enji-400: #c5666b;
+  --color-enji-500: #a83f45;
+  --color-enji-600: #8c2a2f;
+  --color-enji-700: #76161b; /* ← brand DEFAULT (official) */
+  --color-enji-800: #5f1216;
+  --color-enji-900: #4c1013;
+  --color-enji-950: #2d090b;
+
+  /* --- Semantic colors (override per scheme in @layer base below) ----------- */
+  --color-brand: var(--color-enji-700);
+  --color-brand-strong: var(--color-enji-800);
+  --color-brand-soft: var(--color-enji-50);
+
+  --color-surface: #f5f0ed; /* page background (warm cream) */
+  --color-surface-raised: #ffffff; /* cards, panels */
+  --color-surface-sunken: #ece4dd; /* wells, alt rows */
+
+  --color-ink: #1a1714; /* primary text (warm near-black) */
+  --color-ink-muted: #5a5a5a; /* secondary text (official gray) */
+  --color-ink-subtle: #8a857c; /* tertiary text */
+
+  --color-line: #e0d8cf; /* hairline borders on cream */
+
+  /* --- Category accents (official taxonomy; badges use white text) ----------
+   * Contrast of white text on each (WCAG, computed): see ACCESSIBILITY.md.
+   * research is the only borderline pair — set badge text bold there. */
+  --color-museum: #573b21; /* 茶 cha   — 博物館   (white 10.2:1) */
+  --color-library: #1e3c69; /* 紺 kon   — 図書館   (white 11.0:1) */
+  --color-research: #827826; /* 古色 kosho — 研究   (white  4.50:1 — AA min) */
+  --color-academia: #1b6b63; /* 緑青 rokusho — アカデミア (white 6.3:1) */
+
+  /* --- Typography ---------------------------------------------------------- */
+  /* font-sans  = Gothic (UI / data-dense screens)
+   * font-serif = Mincho (headings / prose / brand)
+   * font-display = EB Garamond (Latin wordmark, numerals)
+   * The --font-biz-* / --font-eb-garamond vars come from next/font (see fonts.ts).
+   * Literal family names are kept as fallbacks for non-Next consumers. */
+  --font-sans: var(--font-biz-gothic), "BIZ UDPGothic", "Hiragino Kaku Gothic ProN",
+    "Hiragino Sans", Meiryo, sans-serif;
+  --font-serif: var(--font-biz-mincho), "BIZ UDPMincho", "Hiragino Mincho ProN",
+    "Yu Mincho", "游明朝", serif;
+  --font-display: var(--font-eb-garamond), "EB Garamond", "BIZ UDPMincho", serif;
+
+  /* --- Type scale addition (official page titles) --------------------------- */
+  /* Tailwind defaults cover sm–4xl; the official 大見出し is 40px. */
+  --text-display: 2.5rem; /* 40px — page titles / footer 大見出し */
+  --text-display--line-height: 1.3;
+
+  /* --- Breakpoints: official responsive system (992px = PC/SP threshold) ---- */
+  --breakpoint-sm: 36rem; /* 576px */
+  --breakpoint-md: 48rem; /* 768px */
+  --breakpoint-lg: 62rem; /* 992px ← primary PC/SP split (the designer's main BP) */
+  --breakpoint-xl: 75rem; /* 1200px */
+  --breakpoint-2xl: 93.75rem; /* 1500px */
+}
+
+/* Dark scheme: re-point semantic tokens. Tailwind v4 utilities compile to
+ * var(--color-*), so overriding the variable under .dark recolors them. */
+@layer base {
+  .dark {
+    --color-brand: var(--color-enji-300);
+    --color-brand-strong: var(--color-enji-200);
+    --color-brand-soft: var(--color-enji-950);
+
+    --color-surface: #1c1a18;
+    --color-surface-raised: #26231f;
+    --color-surface-sunken: #15130f;
+
+    --color-ink: #ece6df;
+    --color-ink-muted: #b7b0a6;
+    --color-ink-subtle: #8f8a82;
+
+    --color-line: #3a342d;
+  }
+}

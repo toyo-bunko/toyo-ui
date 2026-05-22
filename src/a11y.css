@@ -1,0 +1,88 @@
+/* =============================================================================
+ * @toyo/design-system — accessibility layer (target: WCAG 2.1 AA)
+ * -----------------------------------------------------------------------------
+ * Pairs with theme.css. The official Toyo Bunko site was built with
+ * accessibility in mind (visually-hidden skip link, semantic landmarks); this
+ * layer makes that intent explicit and strengthens it where the original relied
+ * on browser defaults (focus rings, reduced-motion).
+ *
+ * Usage:
+ *   @import 'tailwindcss';
+ *   @import '@toyo/design-system/theme.css';
+ *   @import '@toyo/design-system/a11y.css';
+ * ============================================================================= */
+
+@layer base {
+  /* Keyboard focus ring. Zero-specificity :where() so apps can override per
+     component. Brand-colored, 3px, offset — visible on cream and on dark. */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Respect reduced-motion. The official site uses 0.3s–1s transitions and a
+     5s infinite "arrow-blink" animation; disable for vestibular safety. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* Accessible base text. The official global default is 13px (1.3rem at 62.5%
+     root); content areas use 16–18px. We standardise on a 16px base. */
+  body {
+    font-size: 1rem; /* 16px */
+    line-height: 1.7;
+  }
+}
+
+@layer components {
+  /* Visually hidden, still read by screen readers. */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Reveal an .sr-only element when it receives focus (e.g. skip links). */
+  .sr-only.focusable:focus,
+  .sr-only.focusable:focus-within {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
+
+  /* Skip-to-content link. Pair with:
+       <a href="#main" class="skip-link">本文へスキップ</a>
+       ...<main id="main" tabindex="-1"> */
+  .skip-link {
+    position: absolute;
+    left: 8px;
+    top: -120px;
+    z-index: 1000;
+    padding: 10px 16px;
+    background: var(--color-brand);
+    color: #fff;
+    border-radius: 4px;
+    transition: top 0.2s;
+  }
+  .skip-link:focus {
+    top: 8px;
+  }
+}
