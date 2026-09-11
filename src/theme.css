@@ -11,7 +11,9 @@
  *   @import 'tailwindcss';
  *   @import '@toyo/design-system/theme.css';
  * Then load the fonts (see @toyo/design-system/fonts) so that the
- * --font-biz-* CSS variables referenced below are defined.
+ * --font-biz-* CSS variables referenced below are defined. Put `fontVariables`
+ * on <html>, not <body>: @theme emits these tokens on :root, where a variable
+ * defined only on <body> is undefined (the page would fall back to system fonts).
  * ============================================================================= */
 
 @custom-variant dark (&:where(.dark, .dark *));

@@ -40,12 +40,21 @@ import { fontVariables } from '@toyo/design-system/fonts'
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="ja" suppressHydrationWarning>
-      <body className={`${fontVariables} font-sans bg-surface text-ink`}>{children}</body>
+    <html lang="ja" className={fontVariables} suppressHydrationWarning>
+      <body className="font-sans bg-surface text-ink">{children}</body>
     </html>
   )
 }
 ```
+
+> `fontVariables` は必ず `<html>` に付ける（`<body>` ではない）。`theme.css` の
+> `--font-sans: var(--font-biz-gothic), …` は `:root`（= `<html>`）に書き出されるため、
+> 変数が `<body>` にしか無いと `:root` では未定義になり、指定全体が無効になって
+> Tailwind 既定のシステムフォントで表示されてしまう。
+>
+> `fonts.ts` は `preload: false` にしてある。BIZ UD は Google 側で 1 ウェイトあたり
+> 約 120 の unicode-range ファイルに分割されており、既定の preload のままだと
+> 全ページで約 200 本の `<link rel="preload">`（約 5.6 MB）が出てしまうため。
 
 ユーティリティ例: `bg-brand` `hover:bg-brand-strong` `text-brand` `border-line`
 `bg-surface` `bg-surface-raised` `text-ink` `text-ink-muted` `font-serif`（見出し用 明朝）
