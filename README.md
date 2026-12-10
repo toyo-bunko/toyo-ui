@@ -18,6 +18,8 @@ Tailwind v4 テーマを **唯一の正本（single source of truth）** とし�
 |---|---|
 | `src/theme.css` | Tailwind v4 `@theme`。これを `@import` すれば `bg-brand` `text-enji-700` `bg-surface` `font-serif` などが使える |
 | `src/a11y.css` | アクセシビリティ層（フォーカスリング / reduced-motion / `.sr-only` / `.skip-link`） |
+| `src/components.css` | v0.2。目録・検索アプリの部品（`tb-*` クラス。頁見出し・帯・カード・表・絞り込み・バッジ・ヘッダー・フッター） |
+| `src/color-scheme.ts` | v0.2。ライト／ダーク／OS に従う、の切り替え（描画前の初期化スクリプトとボタンの配線） |
 | `src/tokens.ts` | 同じ値の TS エクスポート（CSS 外＝チャート / IIIF オーバーレイ / OG 画像生成用） |
 | `src/fonts.ts` | `next/font` による Web フォント設定（CLS なし・self-host） |
 | `DESIGN_SYSTEM.md` | 設計姿勢・トークン規約 |
@@ -32,6 +34,7 @@ Tailwind v4 テーマを **唯一の正本（single source of truth）** とし�
 @import 'tailwindcss';
 @import '@toyo/design-system/theme.css';
 @import '@toyo/design-system/a11y.css';
+@import '@toyo/design-system/components.css'; /* v0.2: tb-* 部品 */
 ```
 
 ```tsx
@@ -79,6 +82,10 @@ export default function RootLayout({ children }) {
 semver で配布する。
 
 ## consumer
+
+- `butten-library`（仏典デジタルライブラリ、試作）— v0.2 の最初の利用者。Astro 7 + Tailwind 4。
+  `package.json` に `"@toyo/design-system": "file:../../../../toyo/toyo-ui"` を置き、
+  `global.css` で `theme.css` `a11y.css` `components.css` を `@import` している（写しは持たない）。
 
 - `morrison`（公開予定）— 参照実装。`apps/web/src/app/[locale]/globals.css` に Phase 1
   として本トークンをインライン展開済み（パッケージ化したら `@import` に置換）。

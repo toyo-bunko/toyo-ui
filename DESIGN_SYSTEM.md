@@ -3,7 +3,8 @@
 東洋文庫系プロジェクト（morrison / kanseki ほか）で一貫したビジュアルを保つための規約。
 基準は公式サイト <https://toyo-bunko.or.jp/> の実 CSS から抽出した identity。
 
-技術前提: **Next.js (App Router) + Tailwind CSS v4 + React 19**（toyo 配下の de facto 標準）。
+技術前提: **Tailwind CSS v4**（Next.js・Astro のどちらでも使う）。v0.2 からは、Tailwind を使わない画面でも
+`components.css`（`tb-*` クラス）で同じ見た目を作れる。
 
 関連ドキュメント:
 - [`COMPONENTS.md`](./COMPONENTS.md) — 公式デザインを採寸したコンポーネント実装カタログ
@@ -49,11 +50,46 @@
 | `surface-sunken` | `bg-surface-sunken` | `#ece4dd` | `#15130f` | well・交互行 |
 | `ink` | `text-ink` | `#1a1714` | `#ece6df` | 本文 |
 | `ink-muted` | `text-ink-muted` | `#5a5a5a` | `#b7b0a6` | 補助テキスト |
-| `ink-subtle` | `text-ink-subtle` | `#8a857c` | `#8f8a82` | キャプション |
-| `line` | `border-line` | `#e0d8cf` | `#3a342d` | 罫・境界 |
+| `ink-subtle` | `text-ink-subtle` | `#6e695f` | `#a29c92` | キャプション（v0.2 で変更。旧 `#8a857c` は白地で 3.67:1 と AA 未満だった） |
+| `line` | `border-line` | `#e0d8cf` | `#3a342d` | 罫・境界（飾りの罫。情報を担わせない） |
+| `line-strong` | `border-line-strong` | `#8a857c` | `#6d665c` | 入力欄・操作部品の枠（3:1 以上） |
+| `page` | `bg-page` | `#ffffff` | `#1c1a18` | **頁の地（v0.2）**。公式は白地 |
+| `band` | `bg-band` | `#f5f0ed` | `#24201b` | 全幅の帯・フッター（v0.2） |
+| `on-brand` | `text-on-brand` | `#ffffff` | `#1c1a18` | `bg-brand` の上の文字（v0.2）。ダークでは brand が淡いので暗い文字 |
+| `mark` | `bg-mark` | `#fff1a8` | `#5c4d10` | 検索語の強調 |
+| `table-head` / `on-table-head` | | `#5a5a5a` / 白 | `#3a342d` / `#ece6df` | 表の見出し行（公式 `.c-table th`） |
+| `table-group` / `on-table-group` | | `#76161b` / 白 | `#4c1013` / `#ece6df` | 表のまとめ見出し行 |
+| `info` `success` `danger` | | 紺 / 緑青 / 臙脂 | `#9db8e3` / `#7fc4b9` / `#db9598` | 状態（色だけで伝えない） |
+| `warn-bg/fg/line` | | `#fdf3c4` / `#5c4400` / `#d9b84a` | `#3d3410` / `#f2df9a` / `#7a6a26` | 注意（「要確認」「食い違い」など） |
+| `role-{base,coll,unc,absent}-{bg,fg,line}` | | 青 / 赤 / 紫 / 灰 | 同系の暗色 | 底本・校本・未校合・未収。**底本＝青・校本＝赤は全アプリで固定** |
+
+`surface`（クリーム）は v0.1 の利用者のために残す。新しく作る画面は、頁の地に `page`、帯に `band` を使う。
 
 ダークモードはトークンが自動で切替わる（`.dark` で CSS 変数を再定義）。
 コンポーネント側に `dark:` を都度書かなくてよい。
+
+### ダークモードの切り替え（v0.2: `color-scheme.ts`）
+
+- 既定は OS の設定（`prefers-color-scheme`）に従い、OS 側の変更にもその場で追従する
+- ヘッダーのボタン（`.tb-scheme-toggle`）で「自動 → ライト → ダーク → 自動」と巡回する。選択は `localStorage`（キー `tb-color-scheme`）に残す
+- `<head>` の先頭に `colorSchemeInitScript` をインラインで置き、描画前に `<html>` へ `.dark` を付ける（ちらつき防止）
+- ボタンの名前は「配色: ダーク（押すと「自動」に切り替えます）」のように、今の状態と押した結果を言う。3 状態なので `aria-pressed` は使わず、状態を文字でも表示する
+
+```astro
+---
+import { colorSchemeInitScript } from '@toyo/design-system/color-scheme'
+---
+<head><script is:inline set:html={colorSchemeInitScript} /></head>
+…
+<script>
+  import { bindColorSchemeToggle } from '@toyo/design-system/color-scheme'
+  bindColorSchemeToggle(document.getElementById('scheme-toggle'))
+</script>
+```
+
+Next.js では `<script dangerouslySetInnerHTML={{ __html: colorSchemeInitScript }} />` を `<head>` に置く
+（next-themes を使っている morrison は、`attribute="class"` のままでよい。トークンは同じ `.dark` を見る）。
+Mirador などを埋め込むときは、ダークでは `&theme=dark` を付ける。
 
 ### 臙脂ランプ（直接使う場合）
 
@@ -98,8 +134,23 @@
 ## 4. レイアウト / ブレークポイント / 型スケール
 
 - ヘッダー高さ: `--header-height: 72px`（sticky offset の基準）。
-- 角丸は控えめ（`rounded` / `rounded-md`）。図書・活字の硬質感を保つ。
-- 影は薄く（`shadow-sm` 程度）。フラットで紙的に。
+- 角丸は付けない。公式で角丸があるのはバッジ（50%）・タブ（`10px 10px 0 0`）・検索パネル（`0 7px 0 0` = `--radius-panel`）だけ。
+- **影は付けない**（公式 CSS の `box-shadow` は 0 件）。区切りは 1px の臙脂の罫とクリームの帯で作る。
+  `--shadow-overlay` はダイアログとポップオーバーだけ、`--shadow-sticky` は固定ヘッダーの下辺だけに使う。
+
+**v0.2 の階層トークン**（公式の PC/SP の値を `clamp()` でなめらかにつなぐ）:
+
+| トークン | utility | SP → PC | 公式の対応 |
+|---|---|---|---|
+| `--text-page-title` | `text-page-title` | 30 → 50px | `.page-ttl h1` |
+| `--text-section-title` | `text-section-title` | 25 → 40px | `.p-ttl h2` |
+| `--text-block-title` | `text-block-title` | 20 → 24px | （アプリの詳細頁の区画） |
+| `--text-eyebrow` | `text-eyebrow` | 16 → 24px | `__en`（EB Garamond） |
+| `--text-lead` | `text-lead` | 18px / 行間 1.9 | 導入文 |
+| `--spacing-section` | `py-section` | 48 → 96px | アプリの節 |
+| `--spacing-section-lg` | `py-section-lg` | 50 → 150px | 公式トップの節 |
+| `--spacing-block` / `--spacing-gutter` | `mt-block` / `px-gutter` | 40px / 25px | リンク塊の間隔 / `.l-container` の左右 |
+| `--container-page/content/narrow/reading` | `max-w-page` など | 1330 / 1080 / 1010 / 720px | `.l-container` `-md` `-sm` |
 - アイコンは `react-icons` / `lucide`。線は細め、装飾過多にしない。
 
 **ブレークポイント（公式の応答設計）**: `sm 576 / md 768 / lg 992 / xl 1200 / 2xl 1500`(px)。
@@ -115,7 +166,9 @@
 
 - [ ] `globals.css` が `@toyo/design-system/theme.css` を取り込んでいる（または同一トークンを展開）
 - [ ] フォントが BIZ UDPGothic / BIZ UDPMincho / EB Garamond（`@toyo/design-system/fonts`）
-- [ ] 地色 `bg-surface`、本文 `text-ink`
+- [ ] 頁の地 `bg-page`、帯 `bg-band`、本文 `text-ink`（v0.1 の `bg-surface` 全面塗りは帯に置き換える）
+- [ ] 部品は `components.css` の `tb-*` を使う（同じ見た目を各アプリで作り直さない）
+- [ ] ダークモードの切り替えボタンがあり、既定は OS に従う（`color-scheme.ts`）
 - [ ] アクセント・リンクが `brand` 系（標準 `amber-*`/`blue-*` 直書きが残っていない）
 - [ ] ダークモードがトークンで動作（個別 `dark:` 色の散在がない）
 - [ ] 見出しが `font-serif`（明朝）
@@ -126,6 +179,10 @@
 ---
 
 ## 6. 移行フェーズ
+
+- **v0.2（2026-12）**: 頁の地を白＋クリームの帯に改め、階層・余白・状態・役割（底本／校本）のトークンと、
+  `components.css`（`tb-*`）、`color-scheme.ts` を追加。最初の利用者は仏典デジタルライブラリの試作
+  （`file:` 依存で取り込み）。`ink-subtle` を AA を満たす値に変更。
 
 - **Phase 1（現在）**: トークンを正本化し、morrison を参照実装として配色・フォント適用。
   既存 shared-ui コンポーネントの `amber-*` は、theme で amber ランプを臙脂ランプへ

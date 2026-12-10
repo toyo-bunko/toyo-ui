@@ -37,15 +37,53 @@
   --color-brand-strong: var(--color-enji-800);
   --color-brand-soft: var(--color-enji-50);
 
-  --color-surface: #f5f0ed; /* page background (warm cream) */
+  --color-surface: #f5f0ed; /* cream (kept for v0.1 consumers; = band) */
   --color-surface-raised: #ffffff; /* cards, panels */
   --color-surface-sunken: #ece4dd; /* wells, alt rows */
 
+  /* Page vs. band (v0.2). The official site is white with full-width cream
+   * bands (.u-secBg, .home-about, footer) and solid enji blocks (.lead__info,
+   * search panel). Alternating page/band is the main source of rhythm. */
+  --color-page: #ffffff; /* content background */
+  --color-band: #f5f0ed; /* full-width cream section / footer */
+  --color-on-brand: #ffffff; /* text on bg-brand (dark: near-black) */
+
   --color-ink: #1a1714; /* primary text (warm near-black) */
   --color-ink-muted: #5a5a5a; /* secondary text (official gray) */
-  --color-ink-subtle: #8a857c; /* tertiary text */
+  /* v0.2: was #8a857c (3.67:1 on white — failed AA for small text). */
+  --color-ink-subtle: #6e695f; /* tertiary text (5.46:1 white, 4.82:1 cream) */
 
-  --color-line: #e0d8cf; /* hairline borders on cream */
+  --color-line: #e0d8cf; /* hairline borders on cream (decorative only) */
+  --color-line-strong: #8a857c; /* input / control borders (3.67:1, UI >= 3:1) */
+
+  /* --- Emphasis & state (v0.2) ---------------------------------------------
+   * Measured pairs in ACCESSIBILITY.md. Never convey state by color alone. */
+  --color-mark: #fff1a8; /* search-hit highlight, ink text */
+  --color-table-head: #5a5a5a; /* official .c-table th, white text 6.9:1 */
+  --color-on-table-head: #ffffff;
+  --color-table-group: var(--color-enji-700); /* grouped header row */
+  --color-on-table-group: #ffffff;
+  --color-info: var(--color-library);
+  --color-success: var(--color-academia);
+  --color-danger: var(--color-enji-700);
+  --color-warn-bg: #fdf3c4;
+  --color-warn-fg: #5c4400;
+  --color-warn-line: #d9b84a;
+
+  /* Witness roles in collation (大正蔵 底本/校本). Meaning is fixed across
+   * apps: base = blue (kon), collated = red (enji). */
+  --color-role-base-bg: #dbe7fb; /* 底本 */
+  --color-role-base-fg: #1e3c69;
+  --color-role-base-line: #9db8e3;
+  --color-role-coll-bg: #fbdcdc; /* 校本 */
+  --color-role-coll-fg: #76161b;
+  --color-role-coll-line: #e6a9ab;
+  --color-role-unc-bg: #ece3f5; /* 未校合 */
+  --color-role-unc-fg: #4b2a6b;
+  --color-role-unc-line: #c3a9dc;
+  --color-role-absent-bg: #e6e3df; /* 未収 */
+  --color-role-absent-fg: #4a4640;
+  --color-role-absent-line: #bdb7ae;
 
   /* --- Category accents (official taxonomy; badges use white text) ----------
    * Contrast of white text on each (WCAG, computed): see ACCESSIBILITY.md.
@@ -72,6 +110,38 @@
   --text-display: 2.5rem; /* 40px — page titles / footer 大見出し */
   --text-display--line-height: 1.3;
 
+  /* Hierarchy scale (v0.2), fluid between SP and PC values measured on the
+   * official site (.page-ttl h1 50/30px, .p-ttl h2 40/25px, eventPost 18px). */
+  --text-page-title: clamp(1.875rem, 1.35rem + 1.75vw, 3.125rem); /* 30→50px */
+  --text-page-title--line-height: 1.3;
+  --text-section-title: clamp(1.5625rem, 1.2rem + 1.2vw, 2.5rem); /* 25→40px */
+  --text-section-title--line-height: 1.3;
+  --text-block-title: clamp(1.25rem, 1.15rem + 0.35vw, 1.5rem); /* 20→24px */
+  --text-block-title--line-height: 1.4;
+  --text-eyebrow: clamp(1rem, 0.9rem + 0.3vw, 1.5rem); /* Garamond EN label 16→24px */
+  --text-eyebrow--line-height: 1.3;
+  --text-lead: 1.125rem; /* 18px — intro paragraphs */
+  --text-lead--line-height: 1.9;
+
+  /* --- Spacing rhythm (v0.2) --------------------------------------------- */
+  --spacing-gutter: 1.5625rem; /* 25px — official .l-container padding */
+  --spacing-block: 2.5rem; /* 40px — between blocks inside a section */
+  --spacing-section: clamp(3rem, 2rem + 4vw, 6rem); /* 48→96px — app sections */
+  --spacing-section-lg: clamp(3.125rem, 1rem + 8vw, 9.375rem); /* 50→150px — official home */
+
+  /* --- Containers (official .l-container 1330 / -md 1080 / -sm 1010) ----- */
+  --container-page: 83.125rem; /* 1330px */
+  --container-content: 67.5rem; /* 1080px */
+  --container-narrow: 63.125rem; /* 1010px */
+  --container-reading: 45rem; /* 720px — prose measure */
+
+  /* --- Radius & elevation (v0.2) -------------------------------------------
+   * The official CSS has no box-shadow at all; radius only on pills (50%),
+   * tabs (10px 10px 0 0) and the search panel (0 7px 0 0). Keep it flat. */
+  --radius-panel: 7px;
+  --shadow-sticky: 0 1px 0 0 var(--color-brand);
+  --shadow-overlay: 0 12px 32px -8px rgb(26 23 20 / 0.28);
+
   /* --- Breakpoints: official responsive system (992px = PC/SP threshold) ---- */
   --breakpoint-sm: 36rem; /* 576px */
   --breakpoint-md: 48rem; /* 768px */
@@ -91,11 +161,40 @@
     --color-surface: #1c1a18;
     --color-surface-raised: #26231f;
     --color-surface-sunken: #15130f;
+    --color-page: #1c1a18;
+    --color-band: #24201b; /* v0.2: a visible step from page #1c1a18 */
+    --color-on-brand: #1c1a18; /* brand is light pink in dark: dark text 7.24:1 */
 
     --color-ink: #ece6df;
     --color-ink-muted: #b7b0a6;
-    --color-ink-subtle: #8f8a82;
+    --color-ink-subtle: #a29c92; /* v0.2: was #8f8a82 */
 
     --color-line: #3a342d;
+    --color-line-strong: #6d665c;
+
+    --color-mark: #5c4d10;
+    --color-table-head: #3a342d;
+    --color-on-table-head: #ece6df;
+    --color-table-group: var(--color-enji-900);
+    --color-on-table-group: #ece6df;
+    --color-info: #9db8e3;
+    --color-success: #7fc4b9;
+    --color-danger: var(--color-enji-300);
+    --color-warn-bg: #3d3410;
+    --color-warn-fg: #f2df9a;
+    --color-warn-line: #7a6a26;
+
+    --color-role-base-bg: #1f2d45;
+    --color-role-base-fg: #c9dafa;
+    --color-role-base-line: #3d5a8a;
+    --color-role-coll-bg: #43181b;
+    --color-role-coll-fg: #f4c2c4;
+    --color-role-coll-line: #7d3a3e;
+    --color-role-unc-bg: #33264a;
+    --color-role-unc-fg: #ddc9f0;
+    --color-role-unc-line: #5e4682;
+    --color-role-absent-bg: #38342e;
+    --color-role-absent-fg: #d6d0c7;
+    --color-role-absent-line: #5c564d;
   }
 }

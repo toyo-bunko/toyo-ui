@@ -44,8 +44,20 @@ export const semantic = {
     surfaceSunken: '#ece4dd',
     ink: '#1a1714',
     inkMuted: '#5a5a5a',
-    inkSubtle: '#8a857c',
+    inkSubtle: '#6e695f', // v0.2: was #8a857c (failed AA on white)
     line: '#e0d8cf',
+    lineStrong: '#8a857c',
+    page: '#ffffff',
+    band: '#f5f0ed',
+    onBrand: '#ffffff',
+    mark: '#fff1a8',
+    tableHead: '#5a5a5a',
+    onTableHead: '#ffffff',
+    tableGroup: '#76161b',
+    onTableGroup: '#ffffff',
+    warnBg: '#fdf3c4',
+    warnFg: '#5c4400',
+    warnLine: '#d9b84a',
   },
   dark: {
     brand: enji[300],
@@ -56,9 +68,51 @@ export const semantic = {
     surfaceSunken: '#15130f',
     ink: '#ece6df',
     inkMuted: '#b7b0a6',
-    inkSubtle: '#8f8a82',
+    inkSubtle: '#a29c92',
     line: '#3a342d',
+    lineStrong: '#6d665c',
+    page: '#1c1a18',
+    band: '#24201b',
+    onBrand: '#1c1a18',
+    mark: '#5c4d10',
+    tableHead: '#3a342d',
+    onTableHead: '#ece6df',
+    tableGroup: '#4c1013',
+    onTableGroup: '#ece6df',
+    warnBg: '#3d3410',
+    warnFg: '#f2df9a',
+    warnLine: '#7a6a26',
   },
+} as const
+
+/**
+ * Witness roles in collation (大正蔵 底本・校本). The meaning is fixed across
+ * apps: base (底本) = blue, coll (校本) = red. bg/fg pairs are >= 7:1.
+ */
+export const roles = {
+  light: {
+    base: { bg: '#dbe7fb', fg: '#1e3c69', line: '#9db8e3' },
+    coll: { bg: '#fbdcdc', fg: '#76161b', line: '#e6a9ab' },
+    unc: { bg: '#ece3f5', fg: '#4b2a6b', line: '#c3a9dc' },
+    absent: { bg: '#e6e3df', fg: '#4a4640', line: '#bdb7ae' },
+  },
+  dark: {
+    base: { bg: '#1f2d45', fg: '#c9dafa', line: '#3d5a8a' },
+    coll: { bg: '#43181b', fg: '#f4c2c4', line: '#7d3a3e' },
+    unc: { bg: '#33264a', fg: '#ddc9f0', line: '#5e4682' },
+    absent: { bg: '#38342e', fg: '#d6d0c7', line: '#5c564d' },
+  },
+} as const
+
+/** Spacing rhythm and containers (px at the PC end). Mirrors theme.css. */
+export const layout = {
+  gutter: 25,
+  block: 40,
+  section: [48, 96], // fluid SP→PC, app pages
+  sectionLarge: [50, 150], // official home sections
+  container: { page: 1330, content: 1080, narrow: 1010, reading: 720 },
+  headerHeight: 72,
+  radiusPanel: 7,
 } as const
 
 /** Font stacks. The leading next/font variables are filled in by `fonts.ts`. */
@@ -99,5 +153,14 @@ export const textScale = {
   display: 40, // page titles / footer 大見出し
 } as const
 
-export const tokens = { enji, accents, semantic, fontStacks, breakpoints, textScale } as const
+/** Hierarchy scale (px, [SP, PC]); fluid with clamp() in theme.css. */
+export const hierarchy = {
+  pageTitle: [30, 50], // official .page-ttl h1
+  sectionTitle: [25, 40], // official .p-ttl h2
+  blockTitle: [20, 24],
+  eyebrow: [16, 24], // EB Garamond EN label (official __en 18/24)
+  lead: [18, 18],
+} as const
+
+export const tokens = { enji, accents, semantic, roles, layout, fontStacks, breakpoints, textScale, hierarchy } as const
 export default tokens

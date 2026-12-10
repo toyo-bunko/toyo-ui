@@ -13,6 +13,114 @@ Tailwind v4 + 東洋文庫トークンへ翻訳したもの。**値は公式に�
 
 ---
 
+## v0.2: 目録・検索アプリの部品（`components.css` の `tb-*`）
+
+v0.2 で、目録・検索アプリ（仏典デジタルライブラリ・kanseki・morrison など）に共通する部品を
+**CSS クラス**として `src/components.css` に入れた。トークンだけを読むので、ダークモードは自動で切り替わる。
+Tailwind が無い画面（Astro・素の HTML）でもそのまま使える。
+
+```css
+@import 'tailwindcss';
+@import '@toyo/design-system/theme.css';
+@import '@toyo/design-system/a11y.css';
+@import '@toyo/design-system/components.css';
+```
+
+### 採寸（公式 `assets/css/styles.css`、2025 年版、root 62.5% を px に換算）
+
+| 公式の部品 | PC / SP | 本 DS での扱い |
+|---|---|---|
+| 頁タイトル `.page-ttl h1` | 50px / 30px、中央、下に幅 500px・1px の臙脂の罫、上下余白 60/90px（SP 30/30） | `--text-page-title`（30→50px の clamp）、`.tb-page-title`（左揃え＋全幅の罫）、`.tb-page-header--center`（公式どおり中央） |
+| 節見出し `.p-ttl h2` | 40px / 25px、中央、`max-width:500px` の 1px 罫、下余白 25/10px | `--text-section-title`、`.tb-section-title` |
+| 英語の見出し語 `__en` | EB Garamond 24px / 18px、臙脂（分類ごとに差し色） | `--text-eyebrow`、`.tb-eyebrow` |
+| 節の地 `.u-secBg` `.home-about` `.l-footer` | 白の頁に、全幅の `#f5f0ed` の帯を交互に置く。節の上下余白 150px（SP 35〜50px） | `--color-page`（白）/`--color-band`（クリーム）、`.tb-band`、`--spacing-section-lg`（50→150px）。アプリでは `--spacing-section`（48→96px） |
+| 強調の面 `.lead__info` `.p-search__panelInner` | 臙脂のベタ面＋白文字。検索パネルは `padding 25px 40px`、角 `0 7px 0 0` | `.tb-hero`、`.tb-band--brand`、`--radius-panel: 7px` |
+| リンクの塊 `.p-linkBlocks__item` | クリーム地、`padding 60px`、間隔 40px、影なし | `.tb-entry`（クリーム地、上辺 3px 臙脂、hover で臙脂ベタに反転） |
+| 表 `.c-table` | `th` 地 `#5a5a5a`・白文字・`padding 10px`、`td padding 10px 20px`、16px、罫 `1px #000` | `.tb-table`（`--color-table-head`）。罫は `line` に弱め、偶数行をクリームにする（高密度の結果表のため） |
+| フッター `.l-footer` `.p-ft__nav` | クリーム地、列見出しは左に 1px の臙脂の罫・20px、最下段は臙脂ベタに白の著作権表示 | `.tb-footer`、`.tb-footer__title`、`.tb-footer__bar` |
+| ナビ `.p-gnav` | 白地、下辺 1px 臙脂、現在地は臙脂の文字 | `.tb-header`、`.tb-nav a[aria-current]`（下に 3px の臙脂の線も付ける） |
+| 影 | **CSS 全体で `box-shadow` は 0 件** | カードに影を付けない。`--shadow-overlay` はダイアログ・ポップオーバー専用 |
+| 角丸 | バッジ 50%、タブ `10px 10px 0 0`、検索パネル `0 7px 0 0` のみ | ボタン・カード・入力欄は角丸なし |
+| コンテナ `.l-container` | 最大 1330px（`-md` 1080、`-sm` 1010）、左右 25px | `--container-page / content / narrow`、`--spacing-gutter`、`.tb-container` |
+
+### メリハリの付け方（3 つの規則）
+
+1. **地を交互にする。** 白の頁にクリームの帯（`.tb-band`）を挟む。画面でいちばん大事なもの
+   （トップの検索、主たる操作）だけを臙脂のベタ（`.tb-hero` `.tb-btn`）にする。
+2. **見出しは 3 段だけ。** 頁タイトル（`.tb-page-title` 30→50px）→ 節（`.tb-section-title` 25→40px、編集的な頁）
+   または区画（`.tb-block-title` 20→24px、詳細頁）→ 小見出し（`.tb-subhead` 18px 臙脂）。
+   英語の見出し語（`.tb-eyebrow`）を添えて、日英の対で格を出す（公式の型）。
+3. **箱を重ねない。** 詳細頁の区画は枠で囲まず、全幅の 1px の臙脂の罫で区切る（`.tb-block`）。
+   箱は、押せるもの（`.tb-entry` `.tb-record`）と要約（`.tb-summary`）だけに使う。
+
+### 部品の一覧
+
+| クラス | 用途 | 要点 |
+|---|---|---|
+| `.tb-container` (`--content` `--reading` `--wide`) | 版面の幅 | 1330 / 1080 / 720px / 全幅（検索画面） |
+| `.tb-section` `.tb-band` `.tb-band--brand` | 節と帯 | 上下余白は `--spacing-section` |
+| `.tb-page-header` `.tb-eyebrow` `.tb-page-title` `.tb-page-meta` | 頁の見出し | 見出し語（英）→ 題 → 罫 → 書誌の要点 |
+| `.tb-section-head` `.tb-section-title` | 編集的な頁の節見出し | 公式 `.p-ttl` の中央揃え＋500px の罫 |
+| `.tb-block` `.tb-block-title` `.tb-count` `.tb-subhead` `.tb-block-grid` | 詳細頁の区画 | 区画どうしの間は 40→64px。横に並べるときは `.tb-block-grid` |
+| `.tb-hero` `.tb-hero--image` `.tb-hero__media` `.tb-hero__credit` | トップの導入 | 資料の画像の上に濃い臙脂の幕。白文字は両方の配色で 7:1 以上 |
+| `.tb-search` | 主たる検索欄 | 臙脂の枠・下辺 9px・角 `0 0 7px 7px`（公式 `.p-search`） |
+| `.tb-stats` `.tb-stat` | 件数 | 数字は EB Garamond |
+| `.tb-btn` `--secondary` `--ghost` `--sm` `--lg` | ボタン | 高さ 44px 以上。主＝臙脂ベタ、副＝白地臙脂枠、ghost＝下線文字。臙脂の面の上では反転 |
+| `.tb-entries` `.tb-entry` | 入口のカード | クリーム地。hover/focus で臙脂ベタに反転 |
+| `.tb-records` `.tb-record` `.tb-record--media` `.tb-thumb` | 資料のカード | 左辺 3px 臙脂。画像つきは 4:3 の `.tb-thumb`、自前の画像が無ければ `.tb-thumb--placeholder`（字を 1 つ） |
+| `.tb-figure` | 資料画像＋キャプション | IIIF で表示寸法だけを取る。`loading="lazy"`、`alt` 必須 |
+| `.tb-summary` | 詳細頁の要点 2〜4 項 | クリームの升目 |
+| `.tb-kv` `--narrow` | 項目名と値 | 項目名の列はクリーム。576px 未満で縦積み |
+| `.tb-table-wrap` `--scroll` / `.tb-table` `--dense` `--sticky` `--quiet` / `.tb-table__group` `.tb-num` `.tb-sep` | データ表 | 見出し行は灰（公式）、まとめ見出しは臙脂、偶数行クリーム、hover は `brand-soft`。`--sticky` は `thead` を固定 |
+| `.tb-toc` | 頁内目次 | 臙脂枠のピル。押すと臙脂ベタ |
+| `.tb-breadcrumb` | パンくず | 区切りは臙脂の `/`、現在地は `aria-current` |
+| `.tb-facet-bar` `.tb-facet` `.tb-facet__count` `.tb-panel` | 絞り込み | 閉＝灰枠、開＝臙脂ベタ（`aria-expanded`）、選択あり＝下に 3px の臙脂の線。パネルは上辺 3px 臙脂・角 `0 7px 0 0` |
+| `.tb-chips` `.tb-chip` | 選択中の条件 | 臙脂枠のピル＋× |
+| `.tb-results-bar` `.tb-results-count` | 件数と並べ替え | 件数を最大の数字に |
+| `.tb-badge` `--museum` `--library` `--research` `--academia` `--brand` | 分類バッジ | 白文字。research は太字 |
+| `.tb-role` `--base` `--coll` `--unc` `--absent` `--warn` | 底本・校本などの役割 | **底本＝青、校本＝赤の意味は全アプリで固定**。語を必ず書く |
+| `.tb-tag` | 出典 DB などの中立のラベル | 灰の細枠 |
+| `.tb-notice` `--warn` / `.tb-mark` | 注意書き・検索語の強調 | 左に 4px の線 |
+| `.tb-input` `.tb-select` | 入力欄 | 枠は `line-strong`（3:1 以上） |
+| `.tb-header` `.tb-brand` `.tb-nav` `.tb-scheme-toggle` | ヘッダー | 白地・下辺 1px 臙脂・高さ 72px。配色切替は右端 |
+| `.tb-footer` `.tb-footer__cols` `.tb-footer__title` `.tb-footer__bar` | フッター | クリーム地・上辺 1px 臙脂・最下段は臙脂ベタ |
+
+### 例: 詳細頁の骨組み
+
+```html
+<nav class="tb-breadcrumb" aria-label="パンくずリスト"><ol>…</ol></nav>
+<header class="tb-page-header">
+  <p class="tb-eyebrow">Witness · urenja/0001</p>
+  <h1 class="tb-page-title">大般若波羅蜜多經六百卷</h1>
+  <div class="tb-page-meta"><span>酉蓮社蔵 嘉興版大蔵経</span><span class="tb-tag">酉蓮社 DB</span></div>
+  <div class="tb-actions mt-5"><a class="tb-btn" href="…">画像を開く</a><a class="tb-btn tb-btn--secondary" href="…">仏典の頁へ</a></div>
+</header>
+<div class="tb-summary">…</div>
+<nav class="tb-toc" aria-label="頁内の目次">…</nav>
+<section class="tb-block" id="basic">
+  <h2 class="tb-block-title">書誌・所蔵<span class="tb-eyebrow ml-auto">Bibliography</span></h2>
+  <dl class="tb-kv">…</dl>
+</section>
+```
+
+### 例: 検索画面
+
+主たる操作は検索欄（臙脂の枠と臙脂ベタのボタン）。絞り込みは副（灰の枠、開くと臙脂ベタ）。
+件数は結果欄でいちばん大きな数字にする。結果表は `.tb-table--dense` で、`thead` を固定する
+（縦にスクロールする包み `.tb-table-wrap--scroll` の中に置く。PC のみで、SP では頁ごと流す）。
+検索画面・一覧画面には、トップのような大きな画像や節の余白を持ち込まない。
+
+### 資料の画像（IIIF）
+
+- 表示する寸法だけを IIIF の `region`/`size` で取る（例: `…/pct:3,3,87,93/!1600,1100/0/default.jpg`）
+- 最初の画面に出るもの（トップの画像）以外は `loading="lazy"`
+- `alt` には何の資料のどこか（所蔵・書名・冊・部分）を書く
+- 使うのは、東洋文庫の IIIF 画像サーバ（`img.toyobunko-lab.jp`）で公開しているものに限る。
+  他機関の画像は、各伝本の頁からリンクで参照する（二次利用の条件が機関ごとに異なるため）
+- 将来 Mirador を埋め込むときは、ダークモードでは URL に `&theme=dark` を付ける（現行サイトと同じ）
+
+---
+
 ## ボタン / CTA（`c-btn`）
 
 公式値:
