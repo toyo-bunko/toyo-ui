@@ -31,5 +31,6 @@
     "tailwindcss": {
       "optional": true
     }
-  }
+  },
+  "license": "MIT"
 }
